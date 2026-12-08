@@ -591,7 +591,10 @@ final class SpeakerModel: ObservableObject {
         let saved = UserDefaults.standard.string(forKey: "SpeakerServiceName")
         var match = list.first { $0.serviceName == saved }
         if match == nil { match = list.first { $0.ip == api.ip } }
-        if match == nil, list.count == 1 { match = list.first }
+        // A lone stranger is only taken for ours when we never learned which
+        // speaker ours is. Once we know its name, a different speaker waking
+        // up while ours sleeps is someone else's room: stay put (#2).
+        if match == nil, saved == nil, list.count == 1 { match = list.first }
         guard let match else { return }
         rememberService(match)
         if match.ip == api.ip {
